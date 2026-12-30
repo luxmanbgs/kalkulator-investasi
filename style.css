@@ -1,0 +1,23 @@
+:root{--ink:#24154f;--lime:#c6f24e;--coral:#ff6b57;--violet:#6c4cf1;--bg:#f1edff}
+body{background:var(--bg);color:var(--ink);font-family:Figtree,sans-serif}
+body h1,body h2,strong{font-family:'Bricolage Grotesque',sans-serif}
+body h1{font-size:clamp(2.2rem,6vw,3.6rem);font-weight:800;line-height:1.05}
+body h2{font-size:1.3rem}
+.card{background:#fff;border:2px solid var(--ink);border-radius:24px;padding:20px;box-shadow:6px 6px 0 var(--ink)}
+.hero{background:var(--violet);color:#fff;border-radius:32px 32px 32px 6px;padding:24px}
+.hero strong{display:block;font-size:clamp(2rem,6vw,3.2rem);color:var(--lime);overflow-wrap:anywhere}
+.tabs{display:inline-flex;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:4px}
+.tabs button{padding:8px 18px;border-radius:99px;font-weight:700}
+.tabs .on{background:var(--ink);color:var(--lime)}
+.btn{background:var(--coral);border:2px solid var(--ink);border-radius:99px;padding:8px 16px;font-weight:700;transition:transform .15s}
+.btn:active{transform:scale(.95)}
+.field{margin-bottom:16px}
+.field label{display:block;font-weight:600;margin-bottom:4px}
+.field input[type=number],select{width:100%;border:2px solid #d9d0ff;border-radius:12px;padding:6px 10px;background:#fff}
+.field input[type=range]{width:100%;accent-color:var(--violet)}
+.field small{color:#655a87}
+table{width:100%;font-size:.9rem;white-space:nowrap}
+th,td{text-align:right;padding:8px;border-bottom:1px solid #e8e2ff}
+th:first-child,td:first-child{text-align:left}
+.note{font-size:.8rem;margin-top:24px;color:#655a87}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--coral)}
