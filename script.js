@@ -85,3 +85,40 @@ $('csv').onclick = () => {
   a.click();
 };
 render();
+
+// Perbandingan beberapa dana
+const esc = t => t.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let nomor = 0;
+
+function addFund(ret = 8) {
+  const huruf = nomor < 26 ? String.fromCharCode(65 + nomor) : nomor + 1;
+  nomor++;
+  const el = document.createElement('div');
+  el.className = 'fund';
+  el.innerHTML = [['nama','Nama dana','text',`Dana ${huruf}`],['modal','Modal awal','number',10e6],['setor','Setoran per bulan','number',1e6],['ret','Return per tahun (%)','number',ret]]
+    .map(([k,label,type,v]) => `<div class="field"><label>${label}<input class="${k}" type="${type}" min="0" step="any" value="${v}"></label></div>`).join('') +
+    '<button type="button" class="btn hapus">Hapus</button>';
+  el.querySelector('.hapus').onclick = () => { el.remove(); renderAB(); };
+  $('abInputs').append(el);
+  renderAB();
+}
+
+function renderAB() {
+  const p = {tahun:Math.min(Math.max(Math.round(val('tahun')),1),60), naik:val('naik'), inflasi:val('inflasi'), pajak:0};
+  const funds = [...document.querySelectorAll('.fund')].map(el => {
+    const n = k => Math.max(0, parseFloat(el.querySelector('.'+k).value) || 0);
+    return {nama:el.querySelector('.nama').value || 'Tanpa nama', ...simulate(n('modal'), n('setor'), {...p, ret:n('ret')}).at(-1)};
+  });
+  document.querySelectorAll('.hapus').forEach(b => b.hidden = funds.length === 1);
+  $('abInfo').textContent = `Lama investasi ${p.tahun} tahun, setoran naik ${p.naik}% per tahun (ikut pengaturan di atas). Isi return bersih setelah pajak.`;
+  const top = [...funds].sort((a,b) => b.saldo - a.saldo)[0];
+  $('abOut').innerHTML = funds.map(d => `<p>${esc(d.nama)} (setoran ${rp(d.pokok)}, imbal hasil ${rp(d.hasil)})</p><strong>${rp(d.saldo)}</strong>`).join('') +
+    `<p>Total semua dana: <b>${rp(funds.reduce((t,d) => t + d.saldo, 0))}</b></p>` +
+    (funds.length > 1 ? `<p>Hasil terbesar: ${esc(top.nama)}</p>` : '');
+}
+
+$('addFund').onclick = () => addFund();
+['abInputs','inputs'].forEach(id => $(id).addEventListener('input', renderAB));
+$('inputs').addEventListener('change', renderAB);
+addFund(6);
+addFund(10);

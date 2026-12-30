@@ -37,6 +37,13 @@
     </div>
     <div class="overflow-x-auto"><table><thead><tr><th>Tahun</th><th>Total setoran</th><th>Imbal hasil</th><th>Saldo</th><th>Nilai riil</th></tr></thead><tbody id="rows"></tbody></table></div>
   </section>
+  <section class="card mt-5">
+    <h2>Bandingkan dana</h2>
+    <p id="abInfo" class="mb-3"></p>
+    <div class="grid md:grid-cols-2 gap-5" id="abInputs"></div>
+    <button type="button" class="btn my-3" id="addFund">+ Tambah dana</button>
+    <div class="hero mt-2" id="abOut" aria-live="polite"></div>
+  </section>
   <p class="note">Simulasi, bukan jaminan hasil atau saran keuangan. Return dibagi rata per bulan, setoran di akhir bulan. Cek aturan pajak terbaru.</p>
 </main>
 <script src="script.js"></script>
