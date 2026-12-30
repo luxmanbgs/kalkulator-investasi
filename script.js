@@ -88,7 +88,7 @@ render();
 
 // Perbandingan beberapa dana
 const esc = t => t.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let nomor = 0;
+let nomor = 0, abChart;
 
 function addFund(ret = 8) {
   const huruf = nomor < 26 ? String.fromCharCode(65 + nomor) : nomor + 1;
@@ -107,14 +107,15 @@ function renderAB() {
   const p = {tahun:Math.min(Math.max(Math.round(val('tahun')),1),60), naik:val('naik'), inflasi:val('inflasi'), pajak:0};
   const funds = [...document.querySelectorAll('.fund')].map(el => {
     const n = k => Math.max(0, parseFloat(el.querySelector('.'+k).value) || 0);
-    return {nama:el.querySelector('.nama').value || 'Tanpa nama', ...simulate(n('modal'), n('setor'), {...p, ret:n('ret')}).at(-1)};
-  });
+    return {nama:el.querySelector('.nama').value || 'Tanpa nama', seri:simulate(n('modal'), n('setor'), {...p, ret:n('ret')})};
+  }).map(f => ({...f, ...f.seri.at(-1)}));
   document.querySelectorAll('.hapus').forEach(b => b.hidden = funds.length === 1);
   $('abInfo').textContent = `Lama investasi ${p.tahun} tahun, setoran naik ${p.naik}% per tahun (ikut pengaturan di atas). Isi return bersih setelah pajak.`;
   const top = [...funds].sort((a,b) => b.saldo - a.saldo)[0];
   $('abOut').innerHTML = funds.map(d => `<p>${esc(d.nama)} (setoran ${rp(d.pokok)}, imbal hasil ${rp(d.hasil)})</p><strong>${rp(d.saldo)}</strong>`).join('') +
     `<p>Total semua dana: <b>${rp(funds.reduce((t,d) => t + d.saldo, 0))}</b></p>` +
     (funds.length > 1 ? `<p>Hasil terbesar: ${esc(top.nama)}</p>` : '');
+  drawAB(funds);
 }
 
 $('addFund').onclick = () => addFund();
@@ -122,3 +123,15 @@ $('addFund').onclick = () => addFund();
 $('inputs').addEventListener('change', renderAB);
 addFund(6);
 addFund(10);
+
+function drawAB(funds) {
+  if (!window.Chart || !funds.length) return;
+  const warna = ['#6c4cf1','#ff6b57','#0e9f8e','#e0a100','#d63f9b','#2479d8'];
+  const data = {labels:funds[0].seri.map(d => 'Th '+d.t), datasets:funds.map((f,i) => ({
+    label:f.nama, data:f.seri.map(d => d.saldo), borderColor:warna[i%warna.length], backgroundColor:warna[i%warna.length],
+    borderDash:i < warna.length ? [] : [6,4], tension:0.3, pointRadius:3}))};
+  if (abChart) { abChart.data = data; abChart.update(); return; }
+  abChart = new Chart($('abChart'), {type:'line', data, options:{maintainAspectRatio:false, interaction:{mode:'index',intersect:false},
+    scales:{y:{ticks:{callback:v => new Intl.NumberFormat('id-ID',{notation:'compact'}).format(v)}}},
+    plugins:{tooltip:{callbacks:{label:c => `${c.dataset.label}: ${rp(c.raw)}`}}}}});
+}
